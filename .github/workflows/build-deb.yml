@@ -60,11 +60,18 @@ jobs:
           PKG_DIR="$PWD/pkg"
           rm -rf "$PKG_DIR"
 
-          # Install binary, data, desktop file, mime & thumbnailer
-          DESTDIR="$PKG_DIR" cmake --install build
-
-          # Strip binary to reduce .deb size
+          # Install Aseprite binary & data (tránh cài thừa third_party như libarchive)
+          install -Dm755 build/bin/aseprite "$PKG_DIR/usr/bin/aseprite"
           strip --strip-unneeded "$PKG_DIR/usr/bin/aseprite"
+
+          mkdir -p "$PKG_DIR/usr/share/aseprite"
+          cp -r data "$PKG_DIR/usr/share/aseprite/data"
+
+          # Desktop integration (menu shortcut, MIME type, thumbnailer)
+          install -Dm644 src/desktop/linux/aseprite.desktop "$PKG_DIR/usr/share/applications/aseprite.desktop"
+          install -Dm644 src/desktop/linux/mime/aseprite.xml "$PKG_DIR/usr/share/mime/packages/aseprite.xml"
+          install -Dm755 src/desktop/linux/aseprite-thumbnailer "$PKG_DIR/usr/bin/aseprite-thumbnailer"
+          install -Dm644 src/desktop/linux/gnome/aseprite.thumbnailer "$PKG_DIR/usr/share/thumbnailers/aseprite.thumbnailer"
 
           # Install app icons so desktop launcher displays the icon
           for size in 16 32 48 64 128 256; do
